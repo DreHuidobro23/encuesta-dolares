@@ -21,7 +21,7 @@ window.SURVEY_CONFIG = {
   // ID del contenedor de Google Tag Manager (formato 'GTM-XXXXXXX').
   // El Pixel de Meta se configura dentro de GTM usando los eventos que la web envía al dataLayer:
   //   survey_start, survey_screened_out, survey_complete, raffle_signup
-  gtmId: '',
+  gtmId: 'GTM-MZWN5M9X',
 
   premio: 'S/ 300',
 
