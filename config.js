@@ -18,9 +18,10 @@ window.SURVEY_CONFIG = {
     acepto: { entry: '1155403461', value: 'Acepto' }
   },
 
-  // ID del Pixel de Meta (opcional). Si lo completas, se registra un evento "Lead"
-  // cuando alguien termina la encuesta, útil para optimizar la pauta en Instagram.
-  metaPixelId: '',
+  // ID del contenedor de Google Tag Manager (formato 'GTM-XXXXXXX').
+  // El Pixel de Meta se configura dentro de GTM usando los eventos que la web envía al dataLayer:
+  //   survey_start, survey_screened_out, survey_complete, raffle_signup
+  gtmId: '',
 
   premio: 'S/ 300',
 

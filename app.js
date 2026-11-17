@@ -148,6 +148,7 @@
             <input type="checkbox" id="consent" ${state.consent ? 'checked' : ''}>
             <span>Acepto participar de forma voluntaria. Mis respuestas son anónimas y se usarán solo con fines académicos. He leído las <a href="bases.html" target="_blank" rel="noopener">bases del sorteo</a>.</span>
           </label>
+          <p class="muted">Usamos herramientas de medición (Google Tag Manager y Meta) solo para saber cuántas personas llegan y completan la encuesta. Nunca reciben tus respuestas ni tus datos de contacto.</p>
 
           <div class="actions">
             <button class="btn block" id="start" type="button" ${state.consent ? '' : 'disabled'}>Comenzar →</button>
@@ -156,7 +157,7 @@
       const cb = node.querySelector('#consent');
       const start = node.querySelector('#start');
       cb.addEventListener('change', () => { state.consent = cb.checked; start.disabled = !cb.checked; save(); });
-      start.addEventListener('click', next);
+      start.addEventListener('click', () => { track('survey_start'); next(); });
       mount(node);
     },
 
@@ -348,7 +349,7 @@
         send.textContent = 'Enviando…';
         try {
           await submit('0,1,2,3');
-          trackLead();
+          track('survey_complete');
           markDone('completa');
           state.step = 'gracias';
           screens.gracias();
@@ -436,6 +437,7 @@
       try {
         await fetch(`https://docs.google.com/forms/d/e/${S.formId}/formResponse`, { method: 'POST', mode: 'no-cors', body: p });
         try { localStorage.setItem(RAFFLE_KEY, '1'); } catch (e2) { /* noop */ }
+        track('raffle_signup');
         renderRaffle(box);
       } catch (e3) {
         btn.disabled = false;
@@ -448,6 +450,8 @@
   }
 
   function disqualify(pageHistory) {
+    const reasons = { '0': 'no_usa_online', '0,1': 'fuera_de_lima_moderna', '0,1,2': 'fuera_de_rango_edad' };
+    track('survey_screened_out', { screen_reason: reasons[pageHistory] });
     save();
     // Se registra igual que en el Google Form original, donde estas respuestas también se envían.
     submit(pageHistory).catch(() => { /* no bloquea la pantalla final */ });
@@ -472,22 +476,24 @@
   }
 
   // ------------------------------------------------------------------
-  // Meta Pixel (opcional)
+  // Google Tag Manager + dataLayer
+  // Los eventos NO incluyen datos personales (ni respuestas, ni correo, ni celular).
   // ------------------------------------------------------------------
-  function initPixel() {
-    if (!C.metaPixelId) return;
+  window.dataLayer = window.dataLayer || [];
+
+  function initGTM() {
+    if (!C.gtmId) return;
     /* eslint-disable */
-    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-    n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
-    n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
-    t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
-    document,'script','https://connect.facebook.net/en_US/fbevents.js');
+    (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+    })(window,document,'script','dataLayer',C.gtmId);
     /* eslint-enable */
-    window.fbq('init', C.metaPixelId);
-    window.fbq('track', 'PageView');
   }
-  function trackLead() {
-    if (window.fbq) window.fbq('track', 'Lead');
+
+  function track(event, params) {
+    window.dataLayer.push(Object.assign({ event: event }, params || {}));
   }
 
   // Teclado: 1–7 responde en las afirmaciones (útil en computadora)
@@ -509,7 +515,7 @@
     return screens.welcome();
   }
 
-  initPixel();
+  initGTM();
   const done = doneResult();
   if (done === 'fuera') showOutOfProfile();
   else if (done) screens.gracias(true);

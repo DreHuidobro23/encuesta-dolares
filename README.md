@@ -13,7 +13,7 @@ respuestas que el formulario. No hay base de datos ni servidor propio.
 |---|---|
 | `index.html` | Página de la encuesta |
 | `app.js` | Flujo de preguntas, filtros y envío a Google Forms |
-| `config.js` | IDs del formulario, ítems, enlace del sorteo y Pixel de Meta |
+| `config.js` | IDs de los formularios, ítems, sorteo y Google Tag Manager |
 | `styles.css` | Estilos (misma paleta de las piezas de LinkedIn e Instagram) |
 | `bases.html` | Bases del sorteo |
 
@@ -22,8 +22,16 @@ respuestas que el formulario. No hay base de datos ni servidor propio.
 1. El registro del sorteo ya está conectado al Google Form "Sorteo gift card S/ 300 – Encuesta
    dólares" (bloque `sorteo` de `config.js`). Aparece solo al terminar la encuesta y guarda los
    datos en ese formulario aparte, para que las respuestas sigan siendo anónimas.
-2. Opcional: pega el ID de tu Pixel de Meta en `metaPixelId` para medir las encuestas
-   completadas desde la pauta de Instagram.
+2. Pega el ID de tu contenedor de Google Tag Manager en `gtmId` (`config.js`). El Pixel de
+   Meta se configura dentro de GTM con estos eventos del `dataLayer` (ninguno incluye
+   respuestas ni datos personales):
+
+   | Evento | Cuándo ocurre | Evento sugerido en Meta |
+   |---|---|---|
+   | `survey_start` | Acepta el consentimiento y pulsa "Comenzar" | `ViewContent` |
+   | `survey_screened_out` | Queda fuera por un filtro (`screen_reason`) | Evento personalizado `SurveyScreenedOut` |
+   | `survey_complete` | Envía la encuesta completa | `Lead` |
+   | `raffle_signup` | Se registra en el sorteo | `CompleteRegistration` |
 
 > Si cambias preguntas u opciones en el Google Form, actualiza `config.js`: los valores
 > enviados deben coincidir exactamente con las opciones del formulario.
