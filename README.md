@@ -19,8 +19,7 @@ respuestas que el formulario. No hay base de datos ni servidor propio.
 
 ## Antes de publicar
 
-1. El registro del sorteo ya está conectado al Google Form "Sorteo gift card S/ 300 – Encuesta
-   dólares" (bloque `sorteo` de `config.js`). Aparece solo al terminar la encuesta y guarda los
+1. El registro del sorteo ya está conectado al Google Form "Sorteo US$ 100 – Encuesta dólares" (bloque `sorteo` de `config.js`). Aparece solo al terminar la encuesta y guarda los
    datos en ese formulario aparte, para que las respuestas sigan siendo anónimas.
 2. Pega el ID de tu contenedor de Google Tag Manager en `gtmId` (`config.js`). El Pixel de
    Meta se configura dentro de GTM con estos eventos del `dataLayer` (ninguno incluye
@@ -32,6 +31,9 @@ respuestas que el formulario. No hay base de datos ni servidor propio.
    | `survey_screened_out` | Queda fuera por un filtro (`screen_reason`) | Evento personalizado `SurveyScreenedOut` |
    | `survey_complete` | Envía la encuesta completa | `Lead` |
    | `raffle_signup` | Se registra en el sorteo | `CompleteRegistration` |
+
+   Todos los eventos incluyen `traffic_source`, tomado de `?utm_source=` en el enlace (por ejemplo,
+   `?utm_source=whatsapp` en el enlace que se envía por WhatsApp). Sin parámetro, vale `directo`.
 
 > Si cambias preguntas u opciones en el Google Form, actualiza `config.js`: los valores
 > enviados deben coincidir exactamente con las opciones del formulario.

@@ -134,9 +134,9 @@
         <section class="screen">
           <span class="tag">ENCUESTA + SORTEO</span>
           <h1>¿Cambias dólares <span class="accent">online?</span></h1>
-          <p>Estoy realizando mi tesis de maestría sobre el uso de plataformas digitales para cambiar dólares. Responde una breve encuesta y <b>participa por una gift card de ${esc(C.premio)}</b>.</p>
+          <p>Estoy realizando mi tesis de maestría sobre el uso de plataformas digitales para cambiar dólares. Responde una breve encuesta y <b>participa en el sorteo de ${esc(C.premio)}</b>.</p>
 
-          <div class="prize"><strong>${esc(C.premio)}</strong><span>en una gift card para una persona que complete la encuesta</span></div>
+          <div class="prize"><strong>${esc(C.premio)}</strong><span>depositados en la cuenta en dólares de una persona que complete la encuesta</span></div>
 
           <ul class="requirements">
             <li>Tienes entre ${C.edad.min} y ${C.edad.max} años</li>
@@ -366,7 +366,7 @@
 
     gracias(repeat) {
       const share = encodeURIComponent(
-        `¿Cambias dólares online? Responde esta encuesta para una tesis de maestría y participa por una gift card de ${C.premio}: ${location.origin}`
+        `¿Cambias dólares online? Responde esta encuesta para una tesis de maestría y participa en el sorteo de ${C.premio}: ${location.origin}`
       );
       const node = el(`
         <section class="screen">
@@ -389,13 +389,13 @@
   // ------------------------------------------------------------------
   function renderRaffle(box) {
     if (raffleDone()) {
-      box.innerHTML = `<div class="prize"><strong>🎁</strong><span>Ya estás participando en el sorteo de la gift card de ${esc(C.premio)}. ¡Mucha suerte!</span></div>`;
+      box.innerHTML = `<div class="prize"><strong>🎁</strong><span>Ya estás participando en el sorteo de ${esc(C.premio)}. ¡Mucha suerte!</span></div>`;
       return;
     }
     const S = C.sorteo;
     const form = el(`
       <form class="raffle" novalidate>
-        <div class="prize"><strong>${esc(C.premio)}</strong><span>Deja tus datos para participar en el sorteo de la gift card</span></div>
+        <div class="prize"><strong>${esc(C.premio)}</strong><span>Deja tus datos para participar en el sorteo</span></div>
         <label class="field-label" for="r-nombre">Nombre y apellido</label>
         <input class="text-input" id="r-nombre" name="nombre" type="text" autocomplete="name" maxlength="80" required>
         <label class="field-label" for="r-correo">Correo electrónico</label>
@@ -467,7 +467,7 @@
         <p>Buscamos millennials de Lima Moderna que cambien dólares de manera online, así que no necesitamos más respuestas tuyas. ¡Gracias por tu tiempo!</p>
         <p>Si conoces a alguien que cumpla el perfil, compártele la encuesta.</p>
         <div class="stack">
-          <a class="btn light block" href="https://wa.me/?text=${encodeURIComponent('¿Cambias dólares online? Responde esta encuesta para una tesis y participa por una gift card de ' + C.premio + ': ' + location.origin)}" target="_blank" rel="noopener">Compartir por WhatsApp</a>
+          <a class="btn light block" href="https://wa.me/?text=${encodeURIComponent('¿Cambias dólares online? Responde esta encuesta para una tesis y participa en el sorteo de ' + C.premio + ': ' + location.origin)}" target="_blank" rel="noopener">Compartir por WhatsApp</a>
         </div>
       </section>`);
     state.step = 'fuera';
@@ -492,8 +492,18 @@
     /* eslint-enable */
   }
 
+  // Origen del tráfico (?utm_source=whatsapp, instagram, etc.), se conserva durante la visita
+  const trafficSource = (function () {
+    let src = '';
+    try {
+      src = new URLSearchParams(location.search).get('utm_source') || sessionStorage.getItem('encuesta-dolares-src') || '';
+      if (src) sessionStorage.setItem('encuesta-dolares-src', src);
+    } catch (e) { /* sin almacenamiento */ }
+    return src.toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 40) || 'directo';
+  })();
+
   function track(event, params) {
-    window.dataLayer.push(Object.assign({ event: event }, params || {}));
+    window.dataLayer.push(Object.assign({ event: event, traffic_source: trafficSource }, params || {}));
   }
 
   // Teclado: 1–7 responde en las afirmaciones (útil en computadora)

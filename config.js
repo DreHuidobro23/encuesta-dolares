@@ -7,7 +7,7 @@ window.SURVEY_CONFIG = {
   // ID público del Google Form (parte de la URL .../forms/d/e/<ID>/viewform)
   formId: '1FAIpQLSf6mf_zNMUmfGVy_3m7Ve_CELVUM-6ORapJgcvcxxj1aknyjA',
 
-  // Formulario SEPARADO del sorteo (Google Form "Sorteo gift card S/ 300 – Encuesta dólares").
+  // Formulario SEPARADO del sorteo (Google Form "Sorteo US$ 100 – Encuesta dólares").
   // Los datos de contacto van a otra hoja, así las respuestas de la encuesta siguen siendo anónimas.
   // Para ocultar el registro del sorteo, cambia formId a ''.
   sorteo: {
@@ -23,7 +23,7 @@ window.SURVEY_CONFIG = {
   //   survey_start, survey_screened_out, survey_complete, raffle_signup
   gtmId: 'GTM-MZWN5M9X',
 
-  premio: 'S/ 300',
+  premio: 'US$ 100',
 
   filtro: { entry: '605675578', si: 'Si', no: 'No' },
 
